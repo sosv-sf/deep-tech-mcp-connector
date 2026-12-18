@@ -43,7 +43,7 @@ def extract_local_document(file_path: Path) -> dict[str, str]:
 
 
 class ConnectorBridge:
-    """Forwards MCP Stdio JSON-RPC 2.0 frames to a token-gated `/mcp` gateway with optional BYOK Gemini key."""
+    """Forwards MCP Stdio JSON-RPC 2.0 frames to a token-gated `/mcp` gateway with optional BYOK Gemini or Claude keys."""
 
     def __init__(
         self,
@@ -51,6 +51,7 @@ class ConnectorBridge:
         gateway_url: str,
         access_token: str | None = None,
         gemini_api_key: str | None = None,
+        anthropic_api_key: str | None = None,
         timeout_seconds: int = 320,
     ) -> None:
         self.gateway_url = gateway_url.strip()
@@ -59,6 +60,12 @@ class ConnectorBridge:
             gemini_api_key
             or os.environ.get("GEMINI_API_KEY")
             or os.environ.get("GOOGLE_API_KEY")
+            or ""
+        ).strip() or None
+        self.anthropic_api_key = (
+            anthropic_api_key
+            or os.environ.get("ANTHROPIC_API_KEY")
+            or os.environ.get("CLAUDE_API_KEY")
             or ""
         ).strip() or None
         self.timeout_seconds = timeout_seconds
@@ -157,6 +164,8 @@ class ConnectorBridge:
             headers["Authorization"] = f"Bearer {self.access_token}"
         if self.gemini_api_key:
             headers["X-Gemini-Api-Key"] = self.gemini_api_key
+        if self.anthropic_api_key:
+            headers["X-Anthropic-Api-Key"] = self.anthropic_api_key
 
         req = urllib.request.Request(
             self.gateway_url,
@@ -255,6 +264,7 @@ def build_client_config(
     gateway_url: str,
     access_token: str = "<YOUR_DEEP_TECH_MCP_TOKEN>",
     gemini_api_key: str | None = None,
+    anthropic_api_key: str | None = None,
     repo_git_url: str = "git+https://github.com/sosv-sf/deep-tech-mcp-connector.git",
 ) -> dict[str, Any]:
     env_map: dict[str, str] = {
@@ -263,6 +273,8 @@ def build_client_config(
     }
     if gemini_api_key:
         env_map["GEMINI_API_KEY"] = gemini_api_key
+    if anthropic_api_key:
+        env_map["ANTHROPIC_API_KEY"] = anthropic_api_key
     return {
         "mcpServers": {
             SERVER_NAME: {
@@ -298,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--url", help="Gateway /mcp URL (or set DEEP_TECH_MCP_URL)")
     p_serve.add_argument("--token", help="Gateway access token (or set DEEP_TECH_MCP_TOKEN)")
     p_serve.add_argument("--gemini-api-key", help="Optional personal GEMINI_API_KEY (BYOK)")
+    p_serve.add_argument("--anthropic-api-key", help="Optional personal ANTHROPIC_API_KEY (Claude BYOK)")
 
     p_inst = sub.add_parser("install", help="Generate or write MCP client config")
     p_inst.add_argument(
@@ -308,6 +321,7 @@ def main(argv: list[str] | None = None) -> int:
     p_inst.add_argument("--url", required=True, help="Hosted Deep-Tech Copilot /mcp Gateway URL")
     p_inst.add_argument("--token", default="<YOUR_DEEP_TECH_MCP_TOKEN>", help="Access token")
     p_inst.add_argument("--gemini-api-key", help="Optional personal GEMINI_API_KEY (BYOK)")
+    p_inst.add_argument("--anthropic-api-key", help="Optional personal ANTHROPIC_API_KEY (Claude BYOK)")
     p_inst.add_argument("--write", action="store_true", help="Write directly to client config file")
 
     args = parser.parse_args(argv)
@@ -318,6 +332,7 @@ def main(argv: list[str] | None = None) -> int:
             gateway_url=args.url,
             access_token=args.token,
             gemini_api_key=args.gemini_api_key,
+            anthropic_api_key=args.anthropic_api_key,
         )
         if args.client == "claude-code":
             print(json.dumps(block["mcpServers"][SERVER_NAME]))
@@ -347,6 +362,7 @@ def main(argv: list[str] | None = None) -> int:
         gateway_url=gateway_url,
         access_token=getattr(args, "token", None),
         gemini_api_key=getattr(args, "gemini_api_key", None),
+        anthropic_api_key=getattr(args, "anthropic_api_key", None),
     )
     return run_stdio_loop(bridge.forward)
 

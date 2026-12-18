@@ -4,17 +4,17 @@ Lightweight Model Context Protocol (MCP) connector that lets **Antigravity IDE**
 
 ## Features
 - **Zero-Install `uvx` Launch**: Runs directly via `uvx --from git+https://github.com/sosv-sf/deep-tech-mcp-connector.git deep-tech-mcp serve`.
-- **Bring Your Own Key (Optional)**: Pass your own `GEMINI_API_KEY` in `env` to run analyses on your own Gemini API quota (`gemini-4-hydrogen`, `gemini-4-neon`, or `gemini-4-carbon`), or omit it when using an authorized hosted token.
+- **Bring Your Own Key (Gemini OR Claude)**: Pass **either** your own `ANTHROPIC_API_KEY` (`claude-sonnet-4-6`, `claude-opus-4-6`, `claude-haiku-4-5`) **or** your own `GEMINI_API_KEY` (`gemini-4-hydrogen`, `gemini-4-neon`, `gemini-4-carbon`) in `env` to run analyses on your own API quota! If only `ANTHROPIC_API_KEY` is provided, the server automatically switches to `claude-sonnet-4-6`.
 - **Local Document & PDF Support**: Automatically extracts text from local pitch decks (`document_paths`) on your machine and saves generated PDF diligence memos (`export_diligence_pdf`) directly to your local disk.
 
 ---
 
 ## 1. One-Shot Setup Prompt (Paste into your AI coding agent)
 
-Replace `<GATEWAY_URL>` and `<ACCESS_TOKEN>` (plus optional `<YOUR_GEMINI_API_KEY>`), then paste into Antigravity, Claude Code, Cursor, or Gemini CLI:
+Replace `<GATEWAY_URL>`, `<ACCESS_TOKEN>`, and either `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`, then paste into Antigravity, Claude Code, Cursor, or Gemini CLI:
 
 ```text
-Connect my MCP setup to Deep-Tech Copilot using the public connector `https://github.com/sosv-sf/deep-tech-mcp-connector`. Add an MCP server named `deep-tech-copilot` running `uvx --from git+https://github.com/sosv-sf/deep-tech-mcp-connector.git deep-tech-mcp serve` with env `DEEP_TECH_MCP_URL="<GATEWAY_URL>"`, `DEEP_TECH_MCP_TOKEN="<ACCESS_TOKEN>"`, and (optional) `GEMINI_API_KEY="<YOUR_GEMINI_API_KEY>"`. Then verify the connection by calling `list_deep_tech_skills`.
+Connect my MCP setup to Deep-Tech Copilot using the public connector `https://github.com/sosv-sf/deep-tech-mcp-connector`. Add an MCP server named `deep-tech-copilot` running `uvx --from git+https://github.com/sosv-sf/deep-tech-mcp-connector.git deep-tech-mcp serve` with env `DEEP_TECH_MCP_URL="<GATEWAY_URL>"`, `DEEP_TECH_MCP_TOKEN="<ACCESS_TOKEN>"`, and my own `ANTHROPIC_API_KEY` (or `GEMINI_API_KEY`). Then verify the connection by calling `list_deep_tech_skills`.
 ```
 
 ---
@@ -35,7 +35,8 @@ Connect my MCP setup to Deep-Tech Copilot using the public connector `https://gi
       "env": {
         "DEEP_TECH_MCP_URL": "https://<YOUR_GATEWAY_HOST>/mcp",
         "DEEP_TECH_MCP_TOKEN": "<YOUR_ACCESS_TOKEN>",
-        "GEMINI_API_KEY": "<OPTIONAL_BRING_YOUR_OWN_GEMINI_KEY>"
+        "ANTHROPIC_API_KEY": "<OPTIONAL_YOUR_CLAUDE_API_KEY>",
+        "GEMINI_API_KEY": "<OPTIONAL_YOUR_GEMINI_API_KEY>"
       }
     }
   }
