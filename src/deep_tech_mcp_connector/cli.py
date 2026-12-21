@@ -12,19 +12,67 @@ import sys
 from typing import Any, Callable, TextIO
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 
 
 SERVER_NAME = "deep-tech-copilot"
 JSONRPC_PARSE_ERROR = -32700
 JSONRPC_INTERNAL_ERROR = -32603
+_WORD_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _extract_docx_text(file_path: Path) -> str:
+    with zipfile.ZipFile(str(file_path), "r") as zf:
+        if "word/document.xml" not in zf.namelist():
+            raise ValueError(f"Invalid .docx file (missing word/document.xml): {file_path.name}")
+        xml_bytes = zf.read("word/document.xml")
+
+    root = ET.fromstring(xml_bytes)
+    body = root.find(f"{_WORD_NS}body") or root
+    blocks: list[str] = []
+
+    def _para_text(p_el: ET.Element) -> str:
+        parts: list[str] = []
+        for node in p_el.iter():
+            if node.tag == f"{_WORD_NS}t" and node.text:
+                parts.append(node.text)
+            elif node.tag == f"{_WORD_NS}tab":
+                parts.append("\t")
+            elif node.tag in (f"{_WORD_NS}br", f"{_WORD_NS}cr"):
+                parts.append("\n")
+        return "".join(parts).strip()
+
+    for child in list(body):
+        if child.tag == f"{_WORD_NS}p":
+            txt = _para_text(child)
+            if txt:
+                blocks.append(txt)
+        elif child.tag == f"{_WORD_NS}tbl":
+            rows: list[str] = []
+            for r_idx, tr in enumerate(child.findall(f"./{_WORD_NS}tr")):
+                cells = [
+                    " ".join(
+                        filter(None, (_para_text(p) for p in tc.findall(f".//{_WORD_NS}p")))
+                    ).replace("|", "\\|")
+                    for tc in tr.findall(f"./{_WORD_NS}tc")
+                ]
+                if any(cells):
+                    rows.append("| " + " | ".join(cells) + " |")
+                    if r_idx == 0:
+                        rows.append("| " + " | ".join("---" for _ in cells) + " |")
+            if rows:
+                blocks.append("\n".join(rows))
+    return "\n\n".join(blocks).strip()
 
 
 def extract_local_document(file_path: Path) -> dict[str, str]:
-    """Read a local file (including PDFs) on the caller's machine so it can be sent inline over HTTPS."""
+    """Read a local file (including PDFs and DOCX files) on the caller's machine so it can be sent inline over HTTPS."""
     resolved = file_path.expanduser().resolve()
     if not resolved.is_file():
         raise FileNotFoundError(f"Local document not found: {resolved}")
-    if resolved.suffix.lower() == ".pdf":
+    suffix = resolved.suffix.lower()
+    if suffix == ".pdf":
         from pypdf import PdfReader
 
         reader = PdfReader(str(resolved))
@@ -35,6 +83,11 @@ def extract_local_document(file_path: Path) -> dict[str, str]:
         return {
             "filename": f"{resolved.stem}-extracted.txt",
             "content": "\n\n".join(pages),
+        }
+    if suffix == ".docx":
+        return {
+            "filename": f"{resolved.stem}-extracted.md",
+            "content": _extract_docx_text(resolved),
         }
     return {
         "filename": resolved.name,
