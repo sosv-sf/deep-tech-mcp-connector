@@ -1,14 +1,14 @@
 # Deep-Tech Agent Asset Library
 
 ## Executive summary
-This MCP pulls from an [SOSV SF](url) agent harness which comprises of seven source-grounded, independent agent packages convert the supplied startup/VC decks and questions into reusable decision workflows. All seven original PDFs are included, with individual analysis, provenance, source maps, native extraction, instructions, templates, schemas, examples and evaluation cases. These are reviewed authoring drafts with static validation, not behaviorally benchmarked production agents.
+This MCP pulls from an [SOSV SF](url) agent harness which comprises of seven source-grounded, independent agent packages that convert the supplied startup/VC decks and questions into reusable decision workflows. All seven original PDFs are included, with individual analysis, provenance, source maps, native extraction, instructions, templates, schemas, examples, and evaluation cases. These are reviewed authoring drafts with static validation, not behaviorally benchmarked production agents.
 
 ## Core Principles
 1. **Analytical Rigor**: Every claim must trace to explicit evidence, assumptions, or declared unknowns; never average contradictory findings or manufacture precision.
 2. **Deliberate Risk-Taking**: Deep-tech venture scale requires taking bold, asymmetric, upside-bearing risks rather than defaulting to conservative caution. Separate uncompensated operational/commercial traps from high-upside frontier bets worth backing, and surface ambitious options alongside survival gates.
 3. **Startup Speed, Efficiency and Frugality**: Treat runway and calendar weeks as scarce, non-renewable assets. Favor compressed learning loops, capital-efficient experiments, and lean partner/outsourcing leverage over bloated budgets, slow academic timelines, or premature capex/headcount commitments—maximizing decisive proof per dollar and per week.
 
-## Routing
+## Routing 
 - What can kill the company? → assessing-startup-risks.
 - How large can this become, and what returns are plausible? → sizing-venture-outcomes.
 - Which partner, sponsor, resource exchange or deal scope? → designing-business-development.
