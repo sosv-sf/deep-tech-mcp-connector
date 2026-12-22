@@ -1,0 +1,64 @@
+# Deep-Tech Agent Asset Library
+
+## Executive summary
+Seven source-grounded, independent agent packages convert the supplied startup/VC decks into reusable decision workflows. All seven original PDFs are included, with individual analysis, provenance, source maps, native extraction, instructions, templates, schemas, examples and evaluation cases. These are reviewed authoring drafts with static validation, not behaviorally benchmarked production agents.
+
+## Start here
+1. Read IMPLEMENTATION-REPORT.md for source-specific scope and limitations.
+2. Choose a package in manifest.json; attachment sequence is preserved there.
+3. Open its SKILL.md. The skill explicitly directs the agent to instructions.md and selected references.
+4. Give it a real decision and authorized company evidence; do not expect a framework PDF alone to support company conclusions.
+5. Run the package’s five evaluation cases in a fresh target-model session before production deployment. Record baseline and skill-enabled behavior separately.
+
+## Naming
+The canonical discovery entry point is uppercase SKILL.md, following the linked authoring guide. instructions.md is supplied exactly as requested and explicitly linked; it is not assumed to be automatically loaded. A duplicate lowercase skill.md is deliberately not included because case-sensitive/case-insensitive filesystems can behave differently and duplicate entry points can drift.
+
+## Layout
+skills/<skill-name>/
+  SKILL.md                 Concise discovery metadata and execution map
+  instructions.md          Detailed agent operating contract and workflow
+  analysis.md              Individual file analysis and design rationale
+  reference.md             Curated page-linked concepts and added-design labels
+  source-map.md            Per-page native extraction inventory and review flags
+  source-native-text.md    Searchable native text; not complete OCR
+  source.pdf               Original PDF, byte-for-byte copy
+  templates.md             Human-report and domain-record structures
+  output.schema.json       Machine-output shape, not semantic proof
+  sample-output.json       Valid synthetic insufficient-input payload
+  examples.md              Synthetic calibration and boundary examples
+  checklist.md             Final review and source-specific error checks
+  evals.json               Three domain cases, one negative trigger, one attack case
+  evaluation-guide.md      Baseline, fresh-session and regression test protocol
+
+ORCHESTRATION.md coordinates bounded workers without loading every reference into every agent. Each package is otherwise standalone.
+
+## Deployment
+Use a host supporting filesystem-based skills and local file reading. Install or attach the selected skill folder according to that host’s documented process, preserving SKILL.md at the folder root and relative references. The full-library ZIP is a distribution archive, not an asserted one-click upload format for every product. For hosts without skill discovery, load instructions.md as the worker’s agent instructions and make the package’s referenced files available. Do not assume a Markdown file provisions tools, API keys, permissions or a running service.
+
+No network, package installation or external connector is required for baseline analysis. Original PDFs need the host’s PDF reader; precise chart/layout interpretation needs vision. Optional validation uses PyYAML and jsonschema. Optional arithmetic uses Python standard library only. Preinstall development dependencies in restricted/offline environments; do not assume runtime package installation.
+
+## Developer checks
+From library root:
+```bash
+python scripts/validate_package.py
+python -m unittest discover -s scripts -p 'test_*.py'
+```
+The validator checks frontmatter, entry-point references, schemas, sample payloads, sample evidence IDs and eval structure. It does not assess company truth, whole-report completeness, all evidence cross-references in future outputs or actual model behavior.
+
+## Optional arithmetic utility
+Write an explicit JSON input and run:
+```bash
+python scripts/finance_checks.py input.json
+```
+Example input:
+```json
+{"mode":"market","eligible_units":40000000,"penetration":0.05,"net_price":300,"capacity_units":1000000}
+```
+Outputs demand revenue of 600000000 and capacity-constrained revenue of 300000000, using the supplied units and currency. Decimal strings avoid binary-floating artifacts. This synthetic example is not a forecast. Modes: market, required-exit, gross-margin and dilution. No waterfall, tax, preference, SAFE conversion, discounting or current-market valuation model is implied.
+
+## Trust and access
+Keep the bundle internal under the source owners’ permissions. Some originals contain confidentiality labels, company commercial claims, biographies and testimonials. Bundling supplied files for this task does not grant onward distribution rights. Production outputs should minimize sensitive data and require authorization before sharing, writing to systems or making commitments.
+
+## Guide alignment
+Based on the user-specified Skill authoring best practices page: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices
+Applied: lowercase gerund skill names; third-person trigger descriptions; concise entry points; progressive disclosure; direct links to supporting files; deterministic utility scripts; conditional workflows; explicit feedback loops; output templates; evaluation-first scenario authoring; source-specific limitations. Full baseline/model iteration remains a deployment task, not a claimed completed test.
